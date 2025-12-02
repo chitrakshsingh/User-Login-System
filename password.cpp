@@ -1,18 +1,8 @@
-// auth_system.cpp
-// Full-featured Login & Registration System
-// - SHA-256 hashing
-// - Separate file per user (users/<username>.txt)
-// - OOP design
-// - Admin panel (list/delete/reset)
-// Uses C++17 (std::filesystem)
-
 #include <bits/stdc++.h>
 #include <filesystem>
 using namespace std;
 namespace fs = std::filesystem;
 
-// ------------------ Minimal SHA-256 implementation ------------------
-// Public-domain / common small implementation (adapted for single-file)
 typedef unsigned char uint8;
 typedef unsigned int  uint32;
 typedef unsigned long long uint64;
@@ -37,20 +27,20 @@ static const uint32 k[64] = {
 };
 
 string sha256(const string &input) {
-    // Prepare message
+  
     vector<uint8> data(input.begin(), input.end());
     uint64 bitlen = (uint64)data.size() * 8;
 
-    // append '1' bit and padding
+    
     data.push_back(0x80);
     while ((data.size() % 64) != 56) data.push_back(0x00);
 
-    // append original length in bits big-endian
+    
     for (int i = 7; i >= 0; --i) {
         data.push_back(static_cast<uint8>((bitlen >> (8 * i)) & 0xFF));
     }
 
-    // initial hash values
+  
     uint32 h0 = 0x6a09e667;
     uint32 h1 = 0xbb67ae85;
     uint32 h2 = 0x3c6ef372;
@@ -60,7 +50,7 @@ string sha256(const string &input) {
     uint32 h6 = 0x1f83d9ab;
     uint32 h7 = 0x5be0cd19;
 
-    // process each 512-bit chunk
+   
     for (size_t chunk = 0; chunk < data.size(); chunk += 64) {
         uint32 w[64];
         memset(w, 0, sizeof(w));
@@ -86,7 +76,7 @@ string sha256(const string &input) {
         h4 += e; h5 += f; h6 += g; h7 += h;
     }
 
-    // produce hex string
+   
     std::ostringstream oss;
     auto to_hex = [&](uint32 x) {
         oss << hex << setw(8) << setfill('0') << (x);
@@ -104,13 +94,13 @@ string sha256(const string &input) {
 #undef SIG0
 #undef SIG1
 
-// ------------------ UserManager class ------------------
+
 
 class UserManager {
 private:
     fs::path users_dir = "users";
 
-    // helper: valid username (no spaces, not empty, simple)
+   
     bool validUsername(const string &u) {
         if (u.empty() || u.size() > 32) return false;
         for (char c : u) if (isspace((unsigned char)c)) return false;
@@ -125,7 +115,7 @@ private:
         return fs::exists(userFile(username));
     }
 
-    // store hashed password and created timestamp
+   
     void writeUserFile(const string &username, const string &hashed) {
         ofstream out(userFile(username));
         out << "username:" << username << "\n";
@@ -148,12 +138,12 @@ private:
 
 public:
     UserManager() {
-        // ensure users directory exists
+        
         if (!fs::exists(users_dir)) {
             fs::create_directories(users_dir);
         }
 
-        // Ensure admin exists; if not, create with default password admin123
+  
         if (!userFileExists("admin")) {
             string defaultPass = "admin123";
             string hashed = sha256(defaultPass);
@@ -236,7 +226,7 @@ public:
         cout << "✅ Password changed for " << username << ".\n";
     }
 
-    // Admin-only actions
+   
     void adminPanel() {
         cout << "---- ADMIN PANEL ----\n";
         while (true) {
@@ -275,7 +265,7 @@ public:
     }
 };
 
-// ------------------ main menu / flow ------------------
+
 
 int main() {
     ios::sync_with_stdio(false);
@@ -292,10 +282,10 @@ int main() {
             string user;
             if (mgr.loginUser(user)) {
                 if (user == "admin") {
-                    // Admin must re-authenticate? Already logged in by credentials
+                   
                     mgr.adminPanel();
                 } else {
-                    // Simple user menu
+                   
                     cout << "1. Change password\n2. Logout\nChoose: ";
                     int uchoice; cin >> uchoice;
                     if (uchoice == 1) mgr.changePassword(user);
@@ -311,3 +301,4 @@ int main() {
 
     return 0;
 }
+
